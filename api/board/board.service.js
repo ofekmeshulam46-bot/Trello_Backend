@@ -66,6 +66,7 @@ async function remove(boardId) {
 		const res = await collection.deleteOne(criteria)
 
 		if (res.deletedCount === 0) throw ('Not your board')
+
 		return boardId
 	} catch (err) {
 		logger.error(`cannot remove board ${boardId}`, err)

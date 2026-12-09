@@ -1,5 +1,7 @@
 import { logger } from '../../services/logger.service.js'
 import { boardService } from './board.service.js'
+import { socketService } from '../../services/socket.service.js'
+
 
 export async function getBoards(req, res) {
 	try {
@@ -57,6 +59,8 @@ export async function updateBoard(req, res) {
 
 	try {
 		const updatedBoard = await boardService.update(board)
+         socketService.broadcast({ type: 'review-added', data: updatedBoard, userId: '' })
+
 		res.json(updatedBoard)
 	} catch (err) {
 		logger.error('Failed to update board', err)
@@ -69,6 +73,7 @@ export async function removeBoard(req, res) {
 		// console.log('req.params:', req.params)
 		const boardId = req.params.id
 		const removedId = await boardService.remove(boardId)
+         socketService.broadcast({ type: 'review-removed', data: boardId, userId: '' })
 
 		res.send(removedId)
 	} catch (err) {
