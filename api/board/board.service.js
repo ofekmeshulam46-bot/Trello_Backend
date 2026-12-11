@@ -86,20 +86,32 @@ async function add(board) {
 	}
 }
 
-async function update(board) {
-	const { _id, ...boardToSave } = board
+async function update(board, loggedinUser) {
+    const { _id, ...boardToSave } = board
 
-	try {
-		const criteria = { _id: ObjectId.createFromHexString(_id) }
+    try {
+        const criteria = { _id: ObjectId.createFromHexString(_id) }
+        const collection = await dbService.getCollection('board')
 
-		const collection = await dbService.getCollection('board')
-		await collection.updateOne(criteria, { $set: boardToSave })
+        const prevBoard = await collection.findOne(criteria)
+        if (!prevBoard) throw new Error('Board not found')
 
-		return board
-	} catch (err) {
-		logger.error(`cannot update board ${board._id}`, err)
-		throw err
-	}
+        const newActivities = getTaskActivities(
+            prevBoard, board, loggedinUser
+        )
+
+        boardToSave.activities = [
+            ...newActivities,
+            ...(board.activities || prevBoard.activities || [])
+        ]
+
+        await collection.updateOne(criteria, { $set: boardToSave })
+
+        return { _id, ...boardToSave }
+    } catch (err) {
+        logger.error(`cannot update board ${board._id}`, err)
+        throw err
+    }
 }
 
 async function addBoardMsg(boardId, msg) {
@@ -144,4 +156,38 @@ function _buildCriteria(filterBy) {
 function _buildSort(filterBy) {
 	if (!filterBy.sortField) return {}
 	return { [filterBy.sortField]: filterBy.sortDir }
+}
+
+function getTaskActivities(prevBoard, board, loggedinUser) {
+    const activities = []
+
+    const prevTasks = prevBoard.groups.flatMap(
+        group => group.tasks || []
+    )
+
+    const byMember = {
+        _id: loggedinUser?._id || '',
+        fullname: loggedinUser?.fullname || 'Guest'
+    }
+
+    for (const group of board.groups) {
+        for (const task of group.tasks || []) {
+            const prevTask = prevTasks.find(t => t.id === task.id)
+
+            if (!prevTask) continue
+
+            if (prevTask.title !== task.title) {
+                activities.push({
+                    id: new ObjectId().toString(),
+                    txt: `changed the title from "${prevTask.title}" to "${task.title}"`,
+                    createdAt: Date.now(),
+                    byMember,
+                    group: { id: group.id, title: group.title },
+                    task: { id: task.id, title: task.title }
+                })
+            }
+        }
+    }
+
+    return activities
 }
