@@ -87,15 +87,31 @@ async function add(board) {
 }
 
 async function update(board) {
-	const { _id, ...boardToSave } = board
+	const { _id, activity, activities, ...boardToSave } = board
 
 	try {
 		const criteria = { _id: ObjectId.createFromHexString(_id) }
-
 		const collection = await dbService.getCollection('board')
-		await collection.updateOne(criteria, { $set: boardToSave })
 
-		return board
+
+		const updateFields = { $set: boardToSave }
+
+		if (activity) {
+			updateFields.$push = {
+				activities: {
+					$each: [activity],
+					$position: 0
+				}
+			}
+		}
+
+
+		await collection.updateOne(criteria, updateFields)
+
+		const savedBoard = await collection.findOne(criteria)
+		if (!savedBoard) throw new Error('Board not found')
+			
+		return savedBoard
 	} catch (err) {
 		logger.error(`cannot update board ${board._id}`, err)
 		throw err
