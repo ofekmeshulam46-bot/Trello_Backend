@@ -1,7 +1,7 @@
 import { logger } from '../../services/logger.service.js'
 import { boardService } from './board.service.js'
 import { socketService } from '../../services/socket.service.js'
-import { asyncLocalStorage } from '../../services/als.service.js'
+
 
 
 export async function getBoards(req, res) {
@@ -50,8 +50,8 @@ export async function addBoard(req, res) {
 }
 
 export async function updateBoard(req, res) {
-	const { body: board } = req
-	const loggedinUser = asyncLocalStorage.getStore()?.loggedinUser
+	const { loggedinUser, body: board } = req
+	
     // const { _id: userId, isAdmin } = loggedinUser
 
     // if(!isAdmin && board.owner._id !== userId) {
@@ -60,7 +60,7 @@ export async function updateBoard(req, res) {
     // }
 
 	try {
-		const updatedBoard = await boardService.update(board, loggedinUser)
+		const updatedBoard = await boardService.update(board)
          socketService.broadcast({ type: 'review-added', data: updatedBoard, userId: '' })
 
 		res.json(updatedBoard)
