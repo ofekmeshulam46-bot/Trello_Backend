@@ -3,6 +3,7 @@ import { boardService } from './board.service.js'
 import { socketService } from '../../services/socket.service.js'
 
 
+
 export async function getBoards(req, res) {
 	try {
 		const filterBy = {
@@ -50,6 +51,7 @@ export async function addBoard(req, res) {
 
 export async function updateBoard(req, res) {
 	const { loggedinUser, body: board } = req
+	
     // const { _id: userId, isAdmin } = loggedinUser
 
     // if(!isAdmin && board.owner._id !== userId) {
