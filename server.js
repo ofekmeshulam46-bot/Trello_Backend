@@ -4,6 +4,8 @@ import path from 'path'
 import cors from 'cors'
 import express from 'express'
 import cookieParser from 'cookie-parser'
+import cron from 'node-cron'
+
 
 import { authRoutes } from './api/auth/auth.routes.js'
 import { userRoutes } from './api/user/user.routes.js'
@@ -51,6 +53,21 @@ setupSocketAPI(server)
 
 app.get('/*all', (req, res) => {
     res.sendFile(path.resolve('public/index.html'))
+})
+
+app.get('/wake-up', (req, res) => {
+    console.log('Service is awake and working')
+    res.send('Service is awake and working')
+})
+
+// Wake-up task to keep the service active (runs every 13 minutes)
+cron.schedule('*/13 * * * *', async () => {
+    try {
+        console.log('Wake-up task running')
+        await axios.get('https://trello-backend-do17.onrender.com/wake-up')
+    } catch (error) {
+        console.error('Error during wake-up task:', error)
+    }
 })
 
 import { logger } from './services/logger.service.js'
