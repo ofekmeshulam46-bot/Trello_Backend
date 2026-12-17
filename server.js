@@ -60,8 +60,8 @@ app.get('/wake-up', (req, res) => {
     res.send('Service is awake and working')
 })
 
-// Wake-up task to keep the service active (runs every 13 minutes)
-cron.schedule('*/13 * * * *', async () => {
+// Wake-up task to keep the service active (runs every 8 minutes)
+cron.schedule('*/8 * * * *', async () => {
     try {
         console.log('Wake-up task running')
         await axios.get('https://trello-backend-do17.onrender.com/wake-up')
