@@ -39,13 +39,19 @@ async function query(filterBy = { txt: '' }) {
 
 async function getById(boardId) {
 	try {
-		const criteria = { _id: ObjectId.createFromHexString(boardId) }
+		const criteria = {
+			_id: ObjectId.createFromHexString(boardId)
+		}
 
 		const collection = await dbService.getCollection('board')
 		const board = await collection.findOne(criteria)
 
+		if (!board) throw new Error('Board not found')
+
 		board.createdAt = board._id.getTimestamp()
-		return board
+
+		return await _cleanBoardMembers(board)
+
 	} catch (err) {
 		logger.error(`while finding board ${boardId}`, err)
 		throw err
@@ -110,8 +116,8 @@ async function update(board) {
 
 		const savedBoard = await collection.findOne(criteria)
 		if (!savedBoard) throw new Error('Board not found')
-			
-		return savedBoard
+
+		return await _cleanBoardMembers(savedBoard)
 	} catch (err) {
 		logger.error(`cannot update board ${board._id}`, err)
 		throw err
@@ -160,4 +166,51 @@ function _buildCriteria(filterBy) {
 function _buildSort(filterBy) {
 	if (!filterBy.sortField) return {}
 	return { [filterBy.sortField]: filterBy.sortDir }
+}
+
+async function _cleanBoardMembers(board) {
+	if (!board) return board
+
+	const members = board.members || []
+
+	const memberIds = [...new Set(
+		members
+			.map(member => String(member._id || ''))
+			.filter(id => ObjectId.isValid(id))
+	)]
+
+	const userCollection = await dbService.getCollection('user')
+
+	const existingUsers = await userCollection.find(
+		{
+			_id: {
+				$in: memberIds.map(id => new ObjectId(id))
+			}
+		},
+		{
+			projection: {
+				_id: 1
+			}
+		}
+	).toArray()
+
+	const existingUserIds = new Set(
+		existingUsers.map(user => String(user._id))
+	)
+
+	board.members = members.filter(member =>
+		existingUserIds.has(String(member._id))
+	)
+
+	board.groups = (board.groups || []).map(group => ({
+		...group,
+		tasks: (group.tasks || []).map(task => ({
+			...task,
+			memberIds: (task.memberIds || []).filter(id =>
+				existingUserIds.has(String(id))
+			)
+		}))
+	}))
+
+	return board
 }
