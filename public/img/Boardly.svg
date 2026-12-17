@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none">
+  <defs>
+    <linearGradient id="boardlyGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E88E5"/>
+      <stop offset="100%" stop-color="#0554C7"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-15%" y="-15%" width="135%" height="135%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#022C7A" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded Square Icon Background -->
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#boardlyGrad)"/>
+
+  <!-- Column 1 (Left) -->
+  <rect x="23" y="25" width="21" height="70" rx="5" fill="#FFFFFF"/>
+  <line x1="23" y1="35" x2="44" y2="35" stroke="#0D6EFD" stroke-width="2.5"/>
+
+  <!-- Column 2 (Middle) -->
+  <rect x="49.5" y="25" width="21" height="70" rx="5" fill="#FFFFFF"/>
+  <line x1="49.5" y1="35" x2="70.5" y2="35" stroke="#0D6EFD" stroke-width="2.5"/>
+
+  <!-- Column 3 Placeholder Slot (Right) -->
+  <rect x="76" y="25" width="21" height="70" rx="5" fill="#FFFFFF" fill-opacity="0.2"/>
+
+  <!-- Floating / Dragged Card on Column 3 -->
+  <g transform="rotate(14 88 60)" filter="url(#cardShadow)">
+    <rect x="78" y="29" width="21" height="62" rx="5" fill="#FFFFFF"/>
+    <line x1="78" y1="39" x2="99" y2="39" stroke="#0D6EFD" stroke-width="2.5"/>
+    <line x1="82.5" y1="45" x2="94.5" y2="45" stroke="#B3D4FC" stroke-width="2.4" stroke-linecap="round"/>
+    <line x1="82.5" y1="50.5" x2="90.5" y2="50.5" stroke="#B3D4FC" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+</svg>
