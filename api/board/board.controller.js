@@ -61,7 +61,7 @@ export async function updateBoard(req, res) {
 
 	try {
 		const updatedBoard = await boardService.update(board)
-         socketService.broadcast({ type: 'review-added', data: updatedBoard, userId: '' })
+         socketService.broadcast({ type: 'board-updated', data: updatedBoard, userId: '' })
 
 		res.json(updatedBoard)
 	} catch (err) {
